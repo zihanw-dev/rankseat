@@ -1,0 +1,7 @@
+available_on,customer,product,supplier,revenue_share
+2015-06-18,Quarry,meters,Atlas,0.32
+2015-06-18,Quarry,meters,Cobalt,0.16
+2019-02-04,Quarry,meters,Atlas,0.22
+2019-08-09,Sable,relays,Delta,0.35
+2020-03-20,Sable,relays,Ember,0.2
+2021-01-14,Sable,relays,Delta,0

@@ -1,0 +1,9 @@
+available_on,customer,product,driver,revision
+2017-03-10,Quarry,meters,volume,0.08
+2018-04-12,Quarry,meters,price,0.11
+2019-10-18,Sable,relays,volume,0.12
+2020-03-20,Sable,relays,volume,0.06
+2020-06-18,Quarry,meters,cost,0.03
+2021-02-17,Sable,relays,volume,0.07
+2022-09-23,Quarry,meters,mixed,0.04
+2024-02-22,Quarry,meters,volume,0.05

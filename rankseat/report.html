@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RankSeat · Portfolio attribution</title>
+<style>
+:root{color-scheme:light;--ink:#162e35;--muted:#465e64;--line:#cbd7d4;--green:#096b59;--ground:#f7f8f4}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.55 Inter,"Segoe UI",sans-serif}
+main,header>div,footer{max-width:1080px;margin:auto;padding:0 32px}header{border-bottom:1px solid var(--line)}
+header>div,.heading,.meta,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px}
+header>div{height:68px}.wordmark{font-size:20px;font-weight:760;letter-spacing:-1px}header a{color:var(--muted);margin-left:20px}
+h1,h2,p{margin:0}h1{font:500 clamp(36px,6vw,65px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-2px;margin:12px 0}
+h2{font:500 29px/1.2 "Instrument Serif",Georgia,serif}.intro{padding:36px 0 26px}
+.overline,.meta,th,button,.figlabel{font-size:13px}.overline{font-weight:700;color:var(--green)}.sub,.note,figcaption{color:var(--muted)}
+.meta{justify-content:flex-start;gap:20px;flex-wrap:wrap;margin-top:14px;font-variant-numeric:tabular-nums}
+.effects{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);background:#edf3eb}
+.effect{padding:16px 18px}.effect span{display:block;font-size:13px}.effect strong{display:block;font:500 clamp(23px,4vw,39px)/1.4 "IBM Plex Mono",Consolas,monospace;letter-spacing:-2px}
+.effect:last-child{background:#17473e;color:white}.note,figcaption{font-size:13px;margin-top:8px}
+section{margin:30px 0}.chart-panel{background:white;border:1px solid var(--line);padding:20px 24px 12px;border-radius:4px}
+.toggle{display:flex;gap:3px;border:1px solid var(--line);padding:2px;border-radius:5px}
+button{border:0;color:var(--muted);background:transparent;border-radius:3px;cursor:pointer;padding:5px 10px}
+button[aria-pressed=true]{background:var(--ink);color:white}button:focus-visible,canvas:focus-visible{outline:2px solid #c15d3b}
+canvas{width:100%;height:255px;display:block;touch-action:pan-y}figure{margin:14px 0 0}.legend{display:flex;flex-wrap:wrap;gap:3px 16px;margin:8px 0;font-size:12px}
+.legend span:before{content:"";display:inline-block;height:3px;width:12px;vertical-align:middle;background:var(--c);margin-right:5px}
+#readout{min-height:22px;font:12px/1.55 "IBM Plex Mono",Consolas,monospace;color:var(--muted)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:12px}
+td,th{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line)}th:first-child{text-align:left}thead th{font-weight:650;color:var(--muted)}
+tbody th{font-size:14px;font-weight:500}#performance tbody tr:last-child,#checks tbody tr:first-child{background:#edf3eb}.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.stats p{margin:7px 0}.stats b{color:var(--green)}footer{padding-block:18px 32px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+@media(max-width:700px){main,header>div,footer{padding-inline:16px}header a{margin-left:8px}.effects{grid-template-columns:1fr 1fr}.effect{padding:9px 12px}.grid{display:block}.stats{margin-top:24px}.chart-panel{padding:13px}.toolbar{flex-wrap:wrap}.meta{gap:6px 12px}th,td{padding:7px 5px}.intro{padding-top:21px}.chart-panel h2{font-size:25px}canvas{height:220px}}
+@media print{header nav,.toggle{display:none}.chart-panel,table{break-inside:avoid}body{background:white}.effects,.effect:last-child{print-color-adjust:exact}}
+</style></head>
+<body><header><div><span class="wordmark">RankSeat</span><nav aria-label="Report sections"><a href="#performance">Performance</a><a href="#checks">Checks</a></nav></div></header>
+<main><div class="intro"><div class="overline">{{label}}</div><h1>Portfolio attribution</h1>
+<p class="sub">Net growth from asset selection, cash exposure and their interaction.</p>
+<div class="meta"><span>{{from}} — {{to}}</span><span>{{seats}} seats</span><span>{{months}}-month lookback</span><span>{{fee}} bp one-way cost</span></div></div>
+<div class="effects">{{cards}}</div><p class="note">Cumulative log points. The first three terms sum to the strategy’s net log return above the benchmark.</p>
+<section class="chart-panel"><div class="toolbar"><h2>Portfolio paths</h2><div class="toggle" aria-label="Chart measure"><button id="equity" aria-pressed="true">Growth of 1</button><button id="drawdown" aria-pressed="false">Drawdown</button></div></div>
+<figure><canvas id="plot" tabindex="0" aria-label="Four portfolio paths. Use left and right arrow keys to inspect a session."></canvas>
+<div class="legend"><span style="--c:#3e5267">Benchmark</span><span style="--c:#a3462a">Ranked, fully invested</span><span style="--c:#82649b">Benchmark, matched exposure</span><span style="--c:#007863">{{strategy_label}}</span></div>
+<figcaption id="readout" aria-live="polite">Move over the chart or use the arrow keys to read a session.</figcaption></figure></section>
+<section id="performance"><h2>Net performance</h2><div class="scroll"><table><thead><tr><th>Portfolio</th><th>Annual return</th><th>Max drawdown</th><th>Sharpe</th><th>Traded / year</th></tr></thead><tbody>{{metric_rows}}</tbody></table></div>
+<p class="note">Annual turnover counts both buys and sells. Cash earns the supplied daily cash return.</p></section>
+<section id="checks"><h2>Cost and timing checks</h2><div class="scroll"><table><thead><tr><th>Evaluation</th><th>Strategy annual return</th><th>Benchmark annual return</th><th>Strategy drawdown</th></tr></thead><tbody>{{scenario_rows}}</tbody></table></div></section>
+<section class="grid"><div><h2>Final rebalance</h2><p class="note">Signal through {{cutoff}} · Fill at the close on {{fill}}. {{hurdle_note}}</p>
+<div class="scroll"><table><thead><tr><th>Asset</th><th>Score</th><th>Trailing return</th><th>Weight</th></tr></thead><tbody>{{last_rows}}</tbody></table></div></div>
+<div class="stats"><h2>Signal diagnostics</h2><p><b>{{idle}} of {{events}}</b> rebalances reserved at least one seat for cash.</p>
+<p><b>{{ic}}</b> mean rank IC across {{ic_count}} complete, measurable holding windows.</p>
+<p><b>{{prefix}}</b> truncated-history replays reproduced earlier decisions and daily values.</p><p class="note">{{interval}}</p></div></section></main>
+<footer>Scores from {{score_source}} · Returns SHA-256 {{hash}}… · Closing-price simulation</footer>
+<script>
+"use strict";
+const rows={{points}}, colors=["#3e5267","#a3462a","#82649b","#007863"], names=["Benchmark","Ranked","Matched","Strategy"];
+const canvas=document.getElementById("plot"),ctx=canvas.getContext("2d"),output=document.getElementById("readout");
+let mode="equity",selection=null,geometry={};const peaks=[1,1,1,1];
+const equity=rows.map(r=>r.slice(1)),dd=equity.map(r=>r.map((v,j)=>{peaks[j]=Math.max(peaks[j],v);return v/peaks[j]-1}));
+function chart(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ const data=mode==="equity"?equity:dd,left=52,right=w-12,top=13,bottom=h-27;
+ let low=Infinity,hi=-Infinity;for(const r of data)for(const v of r){low=Math.min(low,v);hi=Math.max(hi,v)}
+ if(low===hi){hi+=.01;low-=.01}
+ const xf=i=>left+(right-left)*i/(rows.length-1),yf=v=>bottom-(bottom-top)*(v-low)/(hi-low);
+ geometry={left,right};ctx.font="11px Segoe UI, sans-serif";ctx.fillStyle="#465e64";ctx.textAlign="right";ctx.lineWidth=1;
+ for(let i=0;i<5;i++){const v=low+(hi-low)*i/4,y=yf(v);ctx.strokeStyle="#dce4df";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillText(mode==="equity"?v.toFixed(2):(100*v).toFixed(0)+"%",left-5,y+3)}
+ ctx.textAlign="center";for(let j=0;j<4;j++){let i=Math.round((rows.length-1)*j/3);ctx.textAlign=j===0?"left":j===3?"right":"center";ctx.fillText(rows[i][0].slice(0,7),xf(i),h-5)}
+ for(let k=0;k<4;k++){ctx.strokeStyle=colors[k];ctx.lineWidth=k===3?2.3:1.4;ctx.setLineDash(k===2?[4,3]:[]);ctx.beginPath();data.forEach((r,i)=>i?ctx.lineTo(xf(i),yf(r[k])):ctx.moveTo(xf(i),yf(r[k])));ctx.stroke()}ctx.setLineDash([]);
+ if(selection!==null){const x=xf(selection);ctx.strokeStyle="#72817e";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();output.textContent=rows[selection][0]+"   "+data[selection].map((v,i)=>names[i]+" "+(mode==="equity"?v.toFixed(3):(100*v).toFixed(1)+"%")).join("  ·  ")}
+}
+for(const key of ["equity","drawdown"])document.getElementById(key).addEventListener("click",()=>{mode=key;for(const x of ["equity","drawdown"])document.getElementById(x).setAttribute("aria-pressed",String(key===x));chart()});
+canvas.addEventListener("pointermove",e=>{let x=e.clientX-canvas.getBoundingClientRect().left;selection=Math.max(0,Math.min(rows.length-1,Math.round((rows.length-1)*(x-geometry.left)/(geometry.right-geometry.left))));chart()});
+canvas.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();if(e.key==="Home")selection=0;else if(e.key==="End")selection=rows.length-1;else selection=Math.max(0,Math.min(rows.length-1,(selection??0)+(e.key==="ArrowRight"?1:-1)));chart()});
+window.addEventListener("resize",chart);chart();
+</script></body></html>

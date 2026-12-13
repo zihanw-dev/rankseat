@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.whl
+build/
+dist/
+.venv/
+venv/
+runs/
+private-data/
+*.zip
+.env
+.DS_Store

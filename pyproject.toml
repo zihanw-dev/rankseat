@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rankseat"
+version = "0.1.0"
+description = "Attribute a ranked portfolio's net performance to selection, cash exposure and their interaction."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "RankSeat contributors"}]
+keywords = ["backtesting", "attribution", "momentum", "portfolio", "quantitative-finance"]
+classifiers = [
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business :: Financial :: Investment",
+  "Typing :: Typed",
+]
+
+[project.scripts]
+rankseat = "rankseat.cli:main"
+
+[tool.setuptools]
+packages = ["rankseat"]
+
+[tool.setuptools.package-data]
+rankseat = ["py.typed", "report.html"]
